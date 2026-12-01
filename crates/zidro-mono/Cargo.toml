@@ -1,0 +1,19 @@
+[package]
+name = "zidro-mono"
+description = "Reads the Mono runtime of Unity games from outside: assemblies, classes, fields, methods and static values."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+zidro-core.workspace = true
+zidro-disasm.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+zidro-adapter-linux.workspace = true
+
+[lints]
+workspace = true

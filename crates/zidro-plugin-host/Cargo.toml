@@ -1,0 +1,20 @@
+[package]
+name = "zidro-plugin-host"
+description = "Loads Zidro plugins (native libraries with the C ABI from zidro-plugin-api) as memory adapters."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+zidro-core.workspace = true
+zidro-plugin-api.workspace = true
+libloading = "0.8"
+thiserror.workspace = true
+
+[dev-dependencies]
+zidro-plugin-demo = { path = "../zidro-plugin-demo" }
+
+[lints]
+workspace = true

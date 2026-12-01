@@ -1,0 +1,6 @@
+[submodule "third_party/zigil"]
+	path = third_party/zigil
+	url = https://github.com/Sparx-Foundation/zigil
+[submodule "third_party/zydis"]
+	path = third_party/zydis
+	url = https://github.com/zyantific/zydis

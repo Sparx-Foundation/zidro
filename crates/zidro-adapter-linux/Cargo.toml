@@ -1,0 +1,17 @@
+[package]
+name = "zidro-adapter-linux"
+description = "The built-in Linux memory adapter of Zidro (/proc, process_vm_readv)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+zidro-core.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[lints]
+workspace = true

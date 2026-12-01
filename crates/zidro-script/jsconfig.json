@@ -1,0 +1,15 @@
+{
+  // Makes VS Code and other TypeScript-based editors read zidro.d.ts for
+  // every script in this folder: autocomplete, hover docs, signature help.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    // No browser or Node.js globals: scripts run in QuickJS.
+    "types": [],
+    // Each script runs on its own, so names don't clash between files.
+    "moduleDetection": "force",
+    // Set to true to have type errors underlined as well.
+    "checkJs": false
+  },
+  "include": ["**/*.js", "zidro.d.ts"]
+}

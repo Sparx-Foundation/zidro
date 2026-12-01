@@ -1,0 +1,18 @@
+[package]
+name = "zidro-adapter-macos"
+description = "The built-in macOS memory adapter of Zidro (task_for_pid, mach_vm_*)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+zidro-core.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+mach2 = "0.4"
+
+[lints]
+workspace = true

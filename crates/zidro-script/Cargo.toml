@@ -1,0 +1,21 @@
+[package]
+name = "zidro-script"
+description = "JavaScript scripting for Zidro (QuickJS): attach, read, write, scan and disassemble from scripts."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+zidro-core.workspace = true
+zidro-scan.workspace = true
+zidro-disasm.workspace = true
+zidro-zigil.workspace = true
+zidro-inject.workspace = true
+rquickjs = { version = "0.10", features = ["loader"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints]
+workspace = true

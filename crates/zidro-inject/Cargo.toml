@@ -1,0 +1,20 @@
+[package]
+name = "zidro-inject"
+description = "Code injection for Zidro: code caves with jump-back, AOB-anchored injection, and clean revert."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+zidro-core.workspace = true
+zidro-disasm.workspace = true
+zidro-scan.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
+zidro-adapter-winapi.workspace = true
+
+[lints]
+workspace = true

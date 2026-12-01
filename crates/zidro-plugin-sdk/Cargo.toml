@@ -1,0 +1,15 @@
+[package]
+name = "zidro-plugin-sdk"
+description = "Write Zidro memory adapter plugins in Rust: implement zidro_core::MemoryAdapter and call export_adapter!."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT OR AGPL-3.0-only"
+repository.workspace = true
+
+[dependencies]
+zidro-core.workspace = true
+zidro-plugin-api.workspace = true
+
+[lints]
+workspace = true

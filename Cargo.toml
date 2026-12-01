@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "AGPL-3.0-only"
+repository = "https://github.com/Sparx-Foundation/zidro"
+
+[workspace.dependencies]
+zidro-core = { path = "crates/zidro-core" }
+zidro-adapter-winapi = { path = "crates/zidro-adapter-winapi" }
+zidro-adapter-linux = { path = "crates/zidro-adapter-linux" }
+zidro-adapter-macos = { path = "crates/zidro-adapter-macos" }
+zidro-scan = { path = "crates/zidro-scan" }
+zidro-disasm = { path = "crates/zidro-disasm" }
+zidro-mono = { path = "crates/zidro-mono" }
+zidro-inject = { path = "crates/zidro-inject" }
+zidro-script = { path = "crates/zidro-script" }
+zidro-plugin-api = { path = "crates/zidro-plugin-api" }
+zidro-plugin-host = { path = "crates/zidro-plugin-host" }
+zidro-zigil = { path = "crates/zidro-zigil", default-features = false }
+thiserror = "2"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

@@ -1,0 +1,17 @@
+[package]
+name = "zidro-scan"
+description = "The Zidro memory scanner: first and next scans over process memory, and value freezing."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+zidro-core.workspace = true
+rayon = "1"
+memchr = "2"
+thiserror.workspace = true
+
+[lints]
+workspace = true

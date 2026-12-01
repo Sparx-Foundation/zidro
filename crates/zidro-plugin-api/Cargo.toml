@@ -1,0 +1,11 @@
+[package]
+name = "zidro-plugin-api"
+description = "The C ABI of Zidro's plugin system (repr(C) types; the same as include/zidro_plugin.h)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true

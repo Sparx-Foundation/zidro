@@ -1,0 +1,25 @@
+[package]
+name = "zidro-disasm"
+description = "The Zidro disassembler: x86-64 decoding with branch targets, symbols from PE exports, ELF, Mach-O and PDB files."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+zidro-core.workspace = true
+thiserror.workspace = true
+iced-x86 = { version = "1.21", default-features = false, features = [
+    "std",
+    "decoder",
+    "encoder",
+    "block_encoder",
+    "intel",
+    "instr_info",
+] }
+object = { version = "0.41.0", default-features = false, features = ["read_core", "elf", "macho", "pe", "std"] }
+pdb = "0.8.0"
+
+[lints]
+workspace = true

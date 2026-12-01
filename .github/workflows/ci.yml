@@ -1,0 +1,67 @@
+name: CI
+
+# Läuft nur noch manuell (Actions > CI > Run workflow), solange GitHub wegen
+# Billing keine Runner bereitstellt. Zum Reaktivieren push/pull_request wieder eintragen.
+on:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  windows:
+    name: Windows (build, clippy, test)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets
+      - run: cargo test --workspace
+      - run: cargo build --release -p zidro-app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zidro-windows-x64
+          path: target/release/zidro.exe
+
+  linux:
+    name: Linux (build, clippy, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      # rfd's file dialogs use GTK.
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev
+      - run: cargo clippy --workspace --all-targets
+      - run: cargo test --workspace
+      - run: cargo build --release -p zidro-app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zidro-linux-x64
+          path: target/release/zidro
+
+  macos:
+    name: macOS (build, clippy, test)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets
+      - run: cargo test --workspace
+      - run: cargo build --release -p zidro-app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zidro-macos-arm64
+          path: target/release/zidro

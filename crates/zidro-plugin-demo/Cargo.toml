@@ -1,0 +1,17 @@
+[package]
+name = "zidro-plugin-demo"
+description = "Example Zidro plugin: a simulated game process to try the scanner, memory view and disassembler on any platform."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT OR AGPL-3.0-only"
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+zidro-plugin-sdk = { path = "../zidro-plugin-sdk" }
+
+[lints]
+workspace = true

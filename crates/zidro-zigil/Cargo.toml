@@ -1,0 +1,25 @@
+[package]
+name = "zidro-zigil"
+description = "Bindings to zigil, which matches patterns of decoded x86-64 instructions in PE images."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "zigil"
+
+[features]
+default = ["build"]
+# Build zigil and Zydis from the third_party submodules (Windows only, needs a
+# C++20 compiler). Without it the crate compiles to stubs that report zigil as
+# unavailable.
+build = []
+
+[dependencies]
+zidro-core.workspace = true
+
+[build-dependencies]
+cc = "1"
+
+[lints]
+workspace = true
