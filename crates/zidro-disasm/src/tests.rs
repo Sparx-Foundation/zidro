@@ -242,3 +242,25 @@ fn memory_operands_follow_the_registers() {
     let seen: Vec<(u64, u64)> = reached.list.iter().map(|r| (r.operand.address, r.count)).collect();
     assert_eq!(seen, [(0x5010, 2), (0x5014, 2), (0x5018, 1)]);
 }
+
+#[test]
+fn finds_import_slots() {
+    let mut mem = image();
+    let put = |b: &mut Vec<u8>, off: usize, data: &[u8]| b[off..off + data.len()].copy_from_slice(data);
+    let opt = 0x80 + 24;
+    put(&mut mem, opt + 120, &0x300u32.to_le_bytes()); // imports
+    put(&mut mem, opt + 216, &0x380u32.to_le_bytes()); // delay imports
+    // One import descriptor (FirstThunk 0x340) and the zero one after it.
+    put(&mut mem, 0x300 + 16, &0x340u32.to_le_bytes());
+    put(&mut mem, 0x340, &0x7FF0_0000_1000u64.to_le_bytes());
+    put(&mut mem, 0x348, &0x7FF0_0000_2000u64.to_le_bytes());
+    // One delay descriptor (address table 0x3C0).
+    put(&mut mem, 0x380, &1u32.to_le_bytes());
+    put(&mut mem, 0x380 + 12, &0x3C0u32.to_le_bytes());
+    put(&mut mem, 0x3C0, &0x1_4000_1234u64.to_le_bytes());
+    let read = reader(&mem);
+    assert_eq!(pe::import_slots(&read, BASE), [BASE + 0x340, BASE + 0x348, BASE + 0x3C0]);
+    // The image without import directories has none.
+    let plain = image();
+    assert!(pe::import_slots(&reader(&plain), BASE).is_empty());
+}

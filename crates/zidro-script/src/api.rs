@@ -921,6 +921,33 @@ pub(crate) fn install<'js>(
         }
     })?;
     let s = st.clone();
+    set(ctx, &n, "speedhack", move |ctx: Ctx<'js>, id: usize, speed: Opt<f64>| -> Result<Value<'js>> {
+        let p = s.proc(&ctx, id)?;
+        let status = match speed.0 {
+            Some(v) => zidro_inject::speed::set(&*p.handle, v).map(Some),
+            None => zidro_inject::speed::status(&*p.handle),
+        };
+        match status {
+            Ok(Some(st)) => {
+                let o = Object::new(ctx.clone())?;
+                o.set("speed", st.speed)?;
+                o.set("cave", st.cave as f64)?;
+                o.set("hooked", st.hooked)?;
+                Ok(o.into_value())
+            }
+            Ok(None) => Ok(Value::new_null(ctx.clone())),
+            Err(e) => throw(&ctx, e),
+        }
+    })?;
+    let s = st.clone();
+    set(ctx, &n, "speedhackRemove", move |ctx: Ctx<'js>, id: usize| -> Result<usize> {
+        let p = s.proc(&ctx, id)?;
+        match zidro_inject::speed::remove(&*p.handle) {
+            Ok(n) => Ok(n),
+            Err(e) => throw(&ctx, e),
+        }
+    })?;
+    let s = st.clone();
     set(ctx, &n, "unfreeze", move |ctx: Ctx<'js>, id: usize, a: Opt<Value<'js>>| -> Result<()> {
         let p = s.proc(&ctx, id)?;
         match a.0 {

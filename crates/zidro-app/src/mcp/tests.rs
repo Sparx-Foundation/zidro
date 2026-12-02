@@ -5,7 +5,7 @@ use zidro_core::{
     AdapterInfo, Error, MemoryAdapter, Module, ProcessHandle, ProcessInfo, Protection, Region, RegionKind, Result,
 };
 
-use super::tools::{Adapters, BreakpointOp, BreakpointState, Host, ListEntry, Target, Tools, View};
+use super::tools::{Adapters, BreakpointOp, BreakpointState, Host, ListEntry, SpeedOp, Target, Tools, View};
 use super::{bridge, http, protocol};
 
 const BASE: u64 = 0x1000_0000;
@@ -164,6 +164,9 @@ impl Host for FakeHost {
         Ok(BreakpointState { list: list.iter().map(|&a| (a, 0, None)).collect(), ..Default::default() })
     }
     fn set_suspended(&self, _: bool) -> std::result::Result<(), String> {
+        Err("not in the fake".into())
+    }
+    fn speedhack(&self, _: SpeedOp) -> std::result::Result<Option<zidro_inject::speed::SpeedStatus>, String> {
         Err("not in the fake".into())
     }
     fn set_note(&self, _: u64, _: crate::notes::NoteEdit) -> std::result::Result<(), String> {
@@ -426,4 +429,16 @@ fn pointer_scan_and_rescan() {
     let _ = std::fs::remove_file(&map);
     assert!(call(&tools, "pointer_rescan", json!({})).1);
     assert!(call(&tools, "pointer_scan", json!({ "address": "1000", "modules": "nope.dll" })).1);
+}
+
+#[test]
+fn speedhack_checks_its_arguments_before_asking_the_window() {
+    let (_, tools) = setup();
+    let (text, error) = call(&tools, "speedhack", json!({ "speed": 2, "remove": true }));
+    assert!(error && text.contains("not both"), "{text}");
+    let (text, error) = call(&tools, "speedhack", json!({ "speed": "fast" }));
+    assert!(error && text.contains("number"), "{text}");
+    // The fake host has no speedhack, so a valid call reaches it.
+    let (text, error) = call(&tools, "speedhack", json!({ "speed": 2 }));
+    assert!(error && text.contains("not in the fake"), "{text}");
 }

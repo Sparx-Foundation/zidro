@@ -15,6 +15,7 @@ and can always be stopped, even inside `while (true) {}`.
   - [Scanning](#scanning)
   - [Code](#code): disassembler, xrefs, zigil
   - [Calling functions](#calling-functions)
+  - [Speedhack](#speedhack)
   - [Watching an address](#watching-an-address)
   - [Freezing](#freezing)
 - [Modules and the overlay](#modules-and-the-overlay)
@@ -284,6 +285,29 @@ const buf = p.alloc(64);
 p.writeString(buf, "hello");
 p.call("kernel32.dll!OutputDebugStringA", [buf]);
 p.free(buf);
+```
+
+### Speedhack
+
+**`speedhack(speed)`** makes the target's clock run at `speed`: 1 is normal, 2
+twice as fast, 0.5 half as fast, 0 stops it (up to 100). It returns
+`{ speed, cave, hooked }`; without an argument it returns that for the current
+state, or `null` if the speedhack was never set. **`removeSpeedhack()`** puts
+the time functions back and returns how many imports it restored.
+
+Zidro points the imports of `QueryPerformanceCounter`, `GetTickCount`,
+`GetTickCount64` and `timeGetTime` in every loaded module at small hooks that
+scale the time from the moment the speed changes, so the game sees no jump.
+The window's speedhack (the "Tempo" chip), scripts and the MCP server share the
+one in the process. Windows x64 targets only. A module loaded later, or a time
+function looked up with `GetProcAddress` before, is only covered the next time
+the speed is set. Removing it lets the game see the real time again, which
+jumps by however far the fake time ran ahead; setting the speed to 1 doesn't.
+
+```js
+p.speedhack(2);          // twice as fast
+sleep(10_000);
+p.speedhack(1);          // back to normal, without a jump
 ```
 
 ### Watching an address

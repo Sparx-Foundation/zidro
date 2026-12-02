@@ -23,6 +23,8 @@ pub struct Headers {
     pub size_of_image: u32,
     export_rva: u32,
     export_size: u32,
+    import_rva: u32,
+    delay_import_rva: u32,
 }
 
 fn u16_at(b: &[u8], off: usize) -> Option<u16> {
@@ -48,8 +50,9 @@ pub fn headers(read: Read, base: u64) -> Option<Headers> {
     if nt > 0x1000 {
         return None;
     }
-    // Signature (4) + file header (20) + PE32+ optional header up to the export directory (120).
-    let h = read_vec(read, base + nt, 4 + 20 + 120)?;
+    // Signature (4) + file header (20) + PE32+ optional header up to the end
+    // of the delay-import directory entry (224).
+    let h = read_vec(read, base + nt, 4 + 20 + 224)?;
     if &h[..4] != b"PE\0\0" {
         return None;
     }
@@ -57,12 +60,18 @@ pub fn headers(read: Read, base: u64) -> Option<Headers> {
     if u16_at(opt, 0)? != 0x20B {
         return None;
     }
-    let has_exports = u32_at(opt, 108)? >= 1;
+    // The data directories start at 112, eight bytes each; only the ones the
+    // header says it has count.
+    let dirs = u32_at(opt, 108)?;
+    let dir = |i: u32| if dirs > i { u32_at(opt, 112 + 8 * i as usize) } else { Some(0) };
+    let has_exports = dirs >= 1;
     Some(Headers {
         entry_point: u32_at(opt, 16)?,
         size_of_image: u32_at(opt, 56)?,
-        export_rva: if has_exports { u32_at(opt, 112)? } else { 0 },
+        export_rva: dir(0)?,
         export_size: if has_exports { u32_at(opt, 116)? } else { 0 },
+        import_rva: dir(1)?,
+        delay_import_rva: dir(13)?,
     })
 }
 
@@ -105,6 +114,52 @@ fn exports_of(read: Read, base: u64, h: &Headers) -> Option<Vec<Export>> {
     }
     out.sort_by_key(|e| e.rva);
     Some(out)
+}
+
+/// Most import descriptors and slots per descriptor that [`import_slots`]
+/// follows, against corrupt tables.
+const MAX_DESCRIPTORS: usize = 1024;
+const MAX_SLOTS: usize = 1 << 14;
+
+/// The addresses of the import address table slots of the image at `base`:
+/// the pointers the loader filled in with the imported functions, which the
+/// image calls through. Covers the normal imports and the delay-loaded ones
+/// (whose slots hold the real function only once it was first called).
+pub fn import_slots(read: Read, base: u64) -> Vec<u64> {
+    let Some(h) = headers(read, base) else { return Vec::new() };
+    let mut out = Vec::new();
+    // Normal imports: 20-byte descriptors, FirstThunk at 16, ending in a zero one.
+    // Delay imports: 32-byte descriptors, the address table at 12.
+    for (rva, size, iat) in [(h.import_rva, 20, 16), (h.delay_import_rva, 32, 12)] {
+        if rva == 0 {
+            continue;
+        }
+        for i in 0..MAX_DESCRIPTORS {
+            let Some(d) = read_vec(read, base + rva as u64 + (i * size) as u64, size) else { break };
+            if d.iter().all(|&b| b == 0) {
+                break;
+            }
+            let Some(first) = u32_at(&d, iat).filter(|&r| r != 0) else { continue };
+            let table = base + first as u64;
+            // Read the table in pages until its zero terminator.
+            let mut n = 0;
+            'table: while n < MAX_SLOTS {
+                let mut chunk = [0u8; 64 * 8];
+                let got = read(table + n as u64 * 8, &mut chunk) / 8 * 8;
+                if got == 0 {
+                    break;
+                }
+                for word in chunk[..got].chunks_exact(8) {
+                    if word.iter().all(|&b| b == 0) {
+                        break 'table;
+                    }
+                    out.push(table + n as u64 * 8);
+                    n += 1;
+                }
+            }
+        }
+    }
+    out
 }
 
 /// A NUL-terminated name, from the export data if it's in there.
