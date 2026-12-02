@@ -62,6 +62,7 @@ pub struct App {
     /// The tab that was shown last frame; a change fades the new view in.
     shown_tab: Tab,
     palette: Palette,
+    speed: crate::speedhack::SpeedPanel,
     language: Language,
     settings_open: bool,
     attach_open: bool,
@@ -92,6 +93,7 @@ impl App {
             tab: Tab::Scanner,
             shown_tab: Tab::Scanner,
             palette: Palette::default(),
+            speed: Default::default(),
             language,
             settings_open: false,
             attach_open: false,
@@ -225,6 +227,9 @@ impl App {
                 if chip.on_hover_text(hint).clicked() {
                     self.toggle_suspended(ui.ctx());
                 }
+            }
+            if let Some(s) = &mut self.session {
+                self.speed.chip(ui, s);
             }
 
             let adapter = match &self.session {
@@ -468,6 +473,11 @@ impl App {
             Command::Settings => self.settings_open = true,
             Command::Mono => self.open_mono(),
             Command::Suspend => self.toggle_suspended(ctx),
+            Command::Speedhack => {
+                if let Some(s) = &mut self.session {
+                    self.speed.toggle(ctx, s);
+                }
+            }
             Command::ShowMemory(addr) => {
                 if let Some(session) = &self.session {
                     self.memory.go_to(session, addr);

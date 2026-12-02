@@ -76,6 +76,7 @@ settings.
 | `breakpoints`, `breakpoint_set`, `breakpoint_remove`, `breakpoint_pause`, `breakpoint_resume` | Breakpoints on code (hardware, then software): hit counts, registers, holding a thread |
 | `breakpoint_step`, `breakpoint_condition` | Step a held thread into, over or out of calls; only count hits where a condition holds |
 | `suspend_process` | Stop all threads of the process (`suspend: true`) or let them run again; Zidro resumes a suspended process when it detaches or quits |
+| `speedhack` | Make time in the process run faster or slower (`speed`: 1 normal, 2 double, 0.5 half, 0 stopped), read the state, or `remove: true` to restore the time functions; the same speedhack as the window's speed chip |
 | `dump_memory` | Save a range to a file on this computer; unreadable pages become zeros |
 | `protect_memory` | Set a range (whole pages) to `r`, `rw`, `rx` or `rwx`; returns what it was |
 | `heap_list` | Blocks of the process heaps (all heaps on Windows, glibc's main heap on Linux) with size and whether they are in use; `used_only`, `min_size`, `limit` |

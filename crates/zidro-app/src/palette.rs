@@ -34,6 +34,7 @@ pub enum Command {
     Settings,
     Mono,
     Suspend,
+    Speedhack,
     ShowMemory(u64),
     Disassemble(u64),
 }
@@ -175,6 +176,11 @@ fn matches(query: &str, session: Option<&Session>) -> Vec<Item> {
         items.push(Item { label: t!("palette.mono").into_owned(), shortcut: None, command: Command::Mono });
         let label = if s.suspended { t!("palette.resume") } else { t!("palette.suspend") };
         items.push(Item { label: label.into_owned(), shortcut: None, command: Command::Suspend });
+        let label = match s.speed {
+            Some(_) => t!("palette.speed_off"),
+            None => t!("palette.speed_on"),
+        };
+        items.push(Item { label: label.into_owned(), shortcut: None, command: Command::Speedhack });
     }
     items.push(Item {
         label: t!("header.settings").into_owned(),

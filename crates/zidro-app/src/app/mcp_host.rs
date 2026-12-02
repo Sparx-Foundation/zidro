@@ -5,7 +5,7 @@ use rust_i18n::t;
 use zidro_core::ProcessInfo;
 
 use super::Tab;
-use crate::mcp::tools::{Adapters, BreakpointOp, BreakpointState, Host, ListEntry, Step, View};
+use crate::mcp::tools::{Adapters, BreakpointOp, BreakpointState, Host, ListEntry, SpeedOp, Step, View};
 use crate::mcp::{AppHost, Target};
 use crate::notes::NoteEdit;
 use crate::toast;
@@ -165,6 +165,20 @@ impl Host for AppHost {
         self.run(move |app, _| match &mut app.session {
             Some(s) => s.set_suspended(on),
             None => Err("no process attached".to_owned()),
+        })?
+    }
+
+    fn speedhack(&self, op: SpeedOp) -> Result<Option<zidro_inject::speed::SpeedStatus>, String> {
+        self.run(move |app, _| {
+            let Some(s) = &mut app.session else { return Err("no process attached".to_owned()) };
+            match op {
+                SpeedOp::Status => s.refresh_speed(),
+                SpeedOp::Set(v) => s.set_speed(Some(v))?,
+                SpeedOp::Remove => {
+                    s.remove_speedhack()?;
+                }
+            }
+            zidro_inject::speed::status(&*s.handle).map_err(|e| e.to_string())
         })?
     }
 

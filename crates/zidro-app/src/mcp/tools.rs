@@ -162,6 +162,16 @@ pub trait Host: Send + Sync {
     fn set_note(&self, addr: u64, edit: NoteEdit) -> Result<(), String>;
     /// Stops or resumes the attached process; the window shows the state.
     fn set_suspended(&self, on: bool) -> Result<(), String>;
+    /// Changes or reads the attached process's speedhack; the window shows the state.
+    fn speedhack(&self, op: SpeedOp) -> Result<Option<zidro_inject::speed::SpeedStatus>, String>;
+}
+
+/// What [`Host::speedhack`] does.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum SpeedOp {
+    Status,
+    Set(f64),
+    Remove,
 }
 
 /// The last value scan, for next scans and paging.
@@ -675,6 +685,27 @@ Zidro resumes it when it detaches.",
         read_only: false,
         destructive: false,
         run: suspend_process,
+    },
+    Tool {
+        name: "speedhack",
+        title: "Speed up or slow down the process's clock",
+        description: "Makes time in the attached process run faster or slower by hooking QueryPerformanceCounter, \
+GetTickCount, GetTickCount64 and timeGetTime (Windows x64). With speed, sets it: 1 is normal, 2 twice as fast, \
+0.5 half as fast, 0 stops time (max 100); the game's time goes on from where it is, without a jump. \
+With remove: true, restores the time functions (time then jumps back to the real one; speed 1 avoids that). \
+With neither, returns the current state. The window's speed chip shows the same speedhack.",
+        params: || {
+            (
+                json!({
+                    "speed": p("number", "How fast the clock runs: 1 normal, 2 double, 0.5 half, 0 stopped."),
+                    "remove": p("boolean", "true removes the hooks."),
+                }),
+                &[],
+            )
+        },
+        read_only: false,
+        destructive: false,
+        run: speedhack,
     },
     Tool {
         name: "dump_memory",
@@ -1774,6 +1805,24 @@ fn suspend_process(t: &Tools, a: &Args) -> Result<Value, String> {
     let on = a.get("suspend").and_then(Value::as_bool).ok_or("suspend must be true or false")?;
     t.host.set_suspended(on)?;
     Ok(json!({ "suspended": on }))
+}
+
+fn speedhack(t: &Tools, a: &Args) -> Result<Value, String> {
+    let speed = a.get("speed").and_then(Value::as_f64);
+    let remove = a.get("remove").and_then(Value::as_bool).unwrap_or(false);
+    let op = match (speed, remove) {
+        (Some(_), true) => return Err("give speed or remove, not both".into()),
+        (Some(v), false) => SpeedOp::Set(v),
+        (None, true) => SpeedOp::Remove,
+        (None, false) if a.contains_key("speed") => return Err("speed must be a number".into()),
+        (None, false) => SpeedOp::Status,
+    };
+    Ok(match t.host.speedhack(op)? {
+        Some(st) => {
+            json!({ "active": st.speed != 1.0, "speed": st.speed, "hooked_imports": st.hooked, "cave": hex(st.cave) })
+        }
+        None => json!({ "active": false, "speed": 1.0, "hooked_imports": 0 }),
+    })
 }
 
 fn dump_memory(t: &Tools, a: &Args) -> Result<Value, String> {

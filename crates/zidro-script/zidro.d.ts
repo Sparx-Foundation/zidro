@@ -182,10 +182,30 @@ declare class Process {
   /** Frees memory from alloc. */
   free(address: Address): void;
 
+  /**
+   * Makes the target's clock run at `speed` (1 normal, 2 twice as fast, 0.5
+   * half as fast, 0 stopped; up to 100) by hooking QueryPerformanceCounter,
+   * GetTickCount(64) and timeGetTime. Without an argument, returns the
+   * current state, or null if the speedhack was never set. Windows x64 only.
+   * The window, other scripts and the MCP server share the same speedhack.
+   */
+  speedhack(speed?: number): SpeedhackStatus | null;
+  /** Puts the hooked time functions back; returns how many imports were restored. */
+  removeSpeedhack(): number;
+
   /** Keeps writing value to address while the script runs. */
   freeze(address: Address, type: ValueType, value: number | bigint | string): void;
   /** Stops freezing address, or everything without an argument. */
   unfreeze(address?: Address): void;
+}
+
+interface SpeedhackStatus {
+  /** The speed the clock runs at. */
+  speed: number;
+  /** Where the hooks live in the target. */
+  cave: number;
+  /** How many imports go through a hook. */
+  hooked: number;
 }
 
 type CallArgument = number | bigint | boolean | string | { f32: number } | { f64: number };

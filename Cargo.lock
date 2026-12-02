@@ -4865,6 +4865,8 @@ dependencies = [
 name = "zidro-inject"
 version = "0.1.0"
 dependencies = [
+ "iced-x86",
+ "libc",
  "thiserror 2.0.21",
  "zidro-adapter-winapi",
  "zidro-core",

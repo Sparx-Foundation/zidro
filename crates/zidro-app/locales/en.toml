@@ -598,6 +598,8 @@ no_threads = "The adapter cannot list threads."
 thread_held = "held"
 
 [palette]
+speed_on = "Turn speedhack on"
+speed_off = "Turn speedhack off"
 suspend = "Suspend process"
 resume = "Resume process"
 mono = "Open Mono dissector"
@@ -608,6 +610,21 @@ show_memory = "Show in memory: %{addr}"
 disassemble = "Disassemble: %{addr}"
 empty = "No matching command"
 hint = "↑↓ to select · Enter to run · Esc to close"
+
+[speed]
+chip_off = "Speed"
+chip_on = "Speed %{speed}"
+hint = "Speedhack: makes time in the game run faster or slower"
+enabled = "Speedhack on"
+factor = "Factor"
+explain = "Redirects QueryPerformanceCounter, GetTickCount and timeGetTime in the process. 1× is normal, 0× stops time. 64-bit Windows processes only."
+remove = "Remove hooks"
+remove_hint = "Restores the time functions. Time in the game then jumps back to the real time; turning it off (1×) doesn't jump."
+removed = "Speedhack removed (%{n} imports restored)"
+nothing_to_remove = "The speedhack isn't set in this process"
+toast_on = "Speedhack: %{speed}"
+toast_off = "Speedhack off, time runs normally again"
+failed = "Speedhack failed: %{error}"
 
 [toast]
 suspended = "Process suspended"

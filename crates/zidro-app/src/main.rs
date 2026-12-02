@@ -28,6 +28,7 @@ mod scanner;
 mod scripts;
 mod selection;
 mod session;
+mod speedhack;
 mod structure;
 mod theme;
 mod toast;

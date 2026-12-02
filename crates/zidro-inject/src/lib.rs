@@ -234,6 +234,7 @@ pub fn aob_scan_module(handle: &dyn ProcessHandle, module: &str, pattern: &str) 
 }
 
 mod call;
+pub mod speed;
 pub use call::{CallError, CallResult, MAX_ARGS, call_function};
 
 #[cfg(test)]

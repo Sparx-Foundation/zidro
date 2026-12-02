@@ -94,6 +94,8 @@
     }
     alloc(size, options = {}) { return n.alloc(this.#id, size, options.executable ?? false); }
     free(address) { n.free(this.#id, address); }
+    speedhack(speed) { return speed === undefined ? n.speedhack(this.#id) : n.speedhack(this.#id, Number(speed)); }
+    removeSpeedhack() { return n.speedhackRemove(this.#id); }
     unfreeze(address) { address === undefined ? n.unfreeze(this.#id) : n.unfreeze(this.#id, address); }
     toString() { return `${this.name} (${this.pid})`; }
   }

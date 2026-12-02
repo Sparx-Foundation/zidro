@@ -30,6 +30,8 @@ pub struct Session {
     pub notes: Notes,
     /// Stopped with [`set_suspended`](Self::set_suspended); resumed on detach.
     pub suspended: bool,
+    /// The speed the speedhack runs the process's clock at, if it is on.
+    pub speed: Option<f64>,
     pub freezer: Freezer,
     /// Modules analyzed for zigil searches, on first use.
     pub zigil: Arc<zidro_zigil::ModuleCache>,
@@ -54,6 +56,7 @@ impl Session {
             files: Default::default(),
             notes: Notes::load(),
             suspended: false,
+            speed: None,
             freezer,
             zigil: Default::default(),
             xrefs: Default::default(),
@@ -90,6 +93,38 @@ impl Session {
         r.map_err(|e| e.to_string())?;
         self.suspended = on;
         Ok(())
+    }
+
+    /// Turns the speedhack on at `speed`, or off with `None` (the clock runs
+    /// at the real rate again, without a jump; the hooks stay).
+    pub fn set_speed(&mut self, speed: Option<f64>) -> Result<(), String> {
+        let handle = &*self.handle;
+        match speed {
+            Some(v) => zidro_inject::speed::set(handle, v).map(drop),
+            // Nothing to turn off where the speedhack was never set.
+            None => match zidro_inject::speed::status(handle) {
+                Ok(Some(_)) => zidro_inject::speed::set(handle, 1.0).map(drop),
+                Ok(None) => Ok(()),
+                Err(e) => Err(e),
+            },
+        }
+        .map_err(|e| e.to_string())?;
+        self.speed = speed;
+        Ok(())
+    }
+
+    /// Takes over the speed a script or the MCP server may have set.
+    pub fn refresh_speed(&mut self) {
+        if let Ok(st) = zidro_inject::speed::status(&*self.handle) {
+            self.speed = st.map(|s| s.speed).filter(|&v| v != 1.0);
+        }
+    }
+
+    /// Takes the hooks out again; the clock jumps back to the real time.
+    pub fn remove_speedhack(&mut self) -> Result<usize, String> {
+        let n = zidro_inject::speed::remove(&*self.handle).map_err(|e| e.to_string())?;
+        self.speed = None;
+        Ok(n)
     }
 
     /// Takes the file symbols once they are read; true while they still are.
@@ -212,10 +247,14 @@ impl Session {
 }
 
 impl Drop for Session {
-    /// A process must not stay stopped after we let go of it.
+    /// A process must not stay stopped, or on a changed clock, after we let
+    /// go of it.
     fn drop(&mut self) {
         if self.suspended {
             let _ = self.handle.resume();
+        }
+        if self.speed.is_some() {
+            let _ = zidro_inject::speed::set(&*self.handle, 1.0);
         }
     }
 }

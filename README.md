@@ -256,6 +256,21 @@ Windows, glibc's main heap on Linux; not on macOS yet. "Suspend" next to the
 process (or "Suspend process" in the command palette) stops all its threads
 until you press "Resume"; Zidro resumes it when it detaches or quits.
 
+### Speedhack
+
+The "Speed" chip next to the process makes time in the game run faster or
+slower: switch it on and pick a factor (presets 0.25× to 5×, the slider goes
+from 0×, which stops time, to 10×), or use "Turn speedhack on" in the command
+palette. Zidro points the imports of `QueryPerformanceCounter`,
+`GetTickCount`, `GetTickCount64` and `timeGetTime` in every loaded module at
+small hooks that scale the time from the moment the speed changes, so the game
+never sees a jump. Switching it off runs the clock at 1× again; "Remove hooks"
+restores the functions, after which the game's time jumps back to the real
+one. Zidro sets 1× when it detaches. Scripts (`p.speedhack(2)`) and the MCP
+`speedhack` tool reach the same speedhack. 64-bit Windows processes only; a
+time function looked up with `GetProcAddress` before the speedhack was set
+isn't covered.
+
 ## Patterns and signatures
 
 The disassembler's Pattern search tab finds byte patterns in all memory or in
